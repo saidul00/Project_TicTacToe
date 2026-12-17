@@ -19,7 +19,6 @@ public class Game {
     private WinningStrategy winningStrategy;
     private int symbols;
 
-
     private Game(Board currentBoard, List<Player> players, WinningStrategy winningStrategy) {
         this.currentBoard = currentBoard;
         this.players = players;
@@ -50,6 +49,10 @@ public class Game {
         return gameStatus;
     }
 
+    public void setGameStatus(GameStatus gameStatus) {
+        this.gameStatus = gameStatus;
+    }
+
     public List<Move> getMoves() {
         return moves;
     }
@@ -67,11 +70,15 @@ public class Game {
     }
 
     public static class Builder{
+        private int dimension;
         private Board currentBoard;
         private List<Player> players;
         private WinningStrategy winningStrategy;
-        private int dimension;
 
+        public Builder setDimension(int dimension) {
+            this.dimension = dimension;
+            return this;
+        }
 
         public Builder setCurrentBoard(Board currentBoard) {
             this.currentBoard = currentBoard;
@@ -83,33 +90,25 @@ public class Game {
             return this;
         }
 
-
         public Builder setWinningStrategy(WinningStrategy winningStrategy) {
             this.winningStrategy = winningStrategy;
             return this;
         }
-
-
-        public Builder setDimension(int dimension) {
-            this.dimension = dimension;
-            return this;
-        }
-        private void validatePlayer(){
-
-            if(players.size() >= dimension || players.size() < dimension-2){
-                throw new InvalidPlayerException("Invalid number of players in the Game.");
+        private void validateNumberOfPlayer(){
+            if(players.size() < dimension-2 || players.size() >= dimension){
+                throw new InvalidPlayerException("Player size should be N-2 or N-1 as per board size");
             }
         }
-        public void validateSymbols(){
+        private void validatePlayerSymbols(){
             HashSet<Character> symbols = new HashSet<>();
             for(Player player : players){
                 symbols.add(player.getSymbol());
             }
             if(symbols.size() != players.size()){
-                throw new InvalidSymbolException("Every player should choose unique symbol");
+                throw new InvalidSymbolException("There should be unique symbols for all the players");
             }
         }
-        public void validateBot(){
+        private void validateBotCount(){
             int botCount = 0;
             for(Player player : players){
                 if(player.getPlayerType().equals(PlayerType.BOT)){
@@ -117,17 +116,17 @@ public class Game {
                 }
             }
             if(botCount > 1 || botCount < 0){
-                throw new InvalidNumberOfBotException("Only one Bot is allowed in a Game");
+                throw new InvalidNumberOfBotException("Maximum 1 bot is allowed per game");
             }
         }
-        public void validate(){
-            validatePlayer();
-            validateSymbols();
-            validateBot();
+        private void validate(){
+            validateBotCount();
+            validateNumberOfPlayer();
+            validatePlayerSymbols();
         }
         public Game build(){
             validate();
-            return new Game((new Board(dimension)),players, winningStrategy);
+            return new Game(new Board(dimension),players,winningStrategy);
         }
     }
 }
