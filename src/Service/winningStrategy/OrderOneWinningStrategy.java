@@ -16,18 +16,17 @@ public class OrderOneWinningStrategy implements WinningStrategy {
     private HashMap<Character, Integer> rightDiagnalHashMap;
     private HashMap<Character, Integer> cornersHashMap;
 
-
     public OrderOneWinningStrategy(int dimension) {
         this.dimension = dimension;
         rowHashMaps = new ArrayList<>();
         colHashMaps = new ArrayList<>();
-        leftDiagnalHashMap = new HashMap<>();
-        rightDiagnalHashMap = new HashMap<>();
-        cornersHashMap = new HashMap<>();
         for(int i=0;i<dimension;i++){
             rowHashMaps.add(new HashMap<>());
             colHashMaps.add(new HashMap<>());
         }
+        leftDiagnalHashMap = new HashMap<>();
+        rightDiagnalHashMap = new HashMap<>();
+        cornersHashMap = new HashMap<>();
     }
 
     @Override
@@ -37,52 +36,78 @@ public class OrderOneWinningStrategy implements WinningStrategy {
         int row = lastMove.getCell().getRow();
         int col = lastMove.getCell().getCol();
 
-        boolean winnerResult = (checkCorners(row,col) && cornersWinnerChecker(symbol)
-                || checkLeftDiagonal(row,col) && leftDiagonalWinnerChecker(symbol)
-                || checkRightDiagonal(row, col) && rightDiagonalWinnerChecker(symbol)
-                || rowWinnerChecker(row,symbol)
-                || colWinnerChecker(col, symbol)
-        );
-        if(winnerResult){
+        if(rowWinnerChecker(row, symbol)){
             return player;
-        }else{
-            return null;
+        } else if (colWinnerChecker(col, symbol)) {
+            return player;
+        } else if (leftDiagnalChecker(row, col) && leftDiagonalWinnerChecker(symbol)) {
+            return player;
+        } else if (rightDiagnalChecker(row, col) && rightDiagonalWinnerChecker(symbol)) {
+            return player;
+        } else if (cornerChecker(row, col) && cornersWinnerChecker(symbol)) {
+            return player;
         }
-
-
-    }
-    private boolean checkLeftDiagonal(int row , int col){
-        return (row == col);
+        return null;
     }
 
-    private boolean checkRightDiagonal(int row, int col){
-        return ((row + col) == (dimension-1));
+    @Override
+    public void handleUndo(Board board, Move lastMove) {
+        Player player = lastMove.getPlayer();
+        char symbol = player.getSymbol();
+        int row = lastMove.getCell().getRow();
+        int col = lastMove.getCell().getCol();
+
+        decrementCount(rowHashMaps.get(row), symbol);
+        decrementCount(colHashMaps.get(col), symbol);
+        if (leftDiagnalChecker(row, col)) {
+            decrementCount(leftDiagnalHashMap, symbol);
+        }
+        if (rightDiagnalChecker(row, col)) {
+            decrementCount(rightDiagnalHashMap, symbol);
+        }
+        if (cornerChecker(row, col)) {
+            decrementCount(cornersHashMap, symbol);
+        }
     }
 
-    private boolean checkCorners(int row, int col){
-        return ((row == 0 && col == 0)
-                || (row == 0 && col==dimension-1)
-                || (row == dimension-1 && col == 0)
-                || (row == dimension -1 && col == dimension -1)
-        );
+    private void decrementCount(HashMap<Character, Integer> map, char symbol) {
+        if (map.containsKey(symbol)) {
+            int count = map.get(symbol);
+            if (count <= 1) {
+                map.remove(symbol);
+            } else {
+                map.put(symbol, count - 1);
+            }
+        }
     }
+
+    private boolean leftDiagnalChecker(int row, int col){
+        return row == col;
+    }
+    private boolean rightDiagnalChecker(int row, int col){
+        return row + col == dimension - 1;
+    }
+    private boolean cornerChecker(int row, int col){
+        return (row == 0 || row == dimension - 1) && (col == 0 || col == dimension - 1);
+    }
+
     private boolean rowWinnerChecker(int row, char symbol){
-        HashMap<Character , Integer> rowHashMap= rowHashMaps.get(row);
+        HashMap<Character, Integer> rowHashMap = rowHashMaps.get(row);
         if(rowHashMap.containsKey(symbol)){
             rowHashMap.put(symbol, rowHashMap.get(symbol)+1);
             return rowHashMap.get(symbol) == dimension;
-        }else{
-            rowHashMap.put(symbol, 1);
+        }else {
+            rowHashMap.put(symbol,1);
         }
         return false;
     }
     private boolean colWinnerChecker(int col, char symbol){
-        HashMap<Character, Integer> columnHashmap = colHashMaps.get(col);
-        if(columnHashmap.containsKey(symbol)){
-            columnHashmap.put(symbol, columnHashmap.get(symbol)+1);
-            return columnHashmap.get(symbol) == dimension;
-        }else{
-            columnHashmap.put(symbol,1);
+        HashMap<Character, Integer> colHashMap = colHashMaps.get(col);
+        if(colHashMap.containsKey(symbol)){
+            colHashMap.put(symbol, colHashMap.get(symbol)+1);
+            return colHashMap.get(symbol) == dimension;
+        }else {
+            colHashMap.put(symbol,1);
         }
         return false;
     }
@@ -104,7 +129,6 @@ public class OrderOneWinningStrategy implements WinningStrategy {
         }
         return false;
     }
-
     private boolean cornersWinnerChecker(char symbol){
         if(cornersHashMap.containsKey(symbol)){
             cornersHashMap.put(symbol, cornersHashMap.get(symbol)+1);
