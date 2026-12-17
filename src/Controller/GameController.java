@@ -1,5 +1,8 @@
 package Controller;
 
+import Model.Board;
+import Model.Cell;
+import Model.CellState;
 import Model.Game;
 import Model.GameStatus;
 import Model.Move;
@@ -32,9 +35,37 @@ public class GameController {
         return game.getWinningStrategy().checkWinner(game.getCurrentBoard(),lastMovePlayed);
     }
     public Game undoMove(Game game, Move lastMovePlayed){
-        return null;
+        if (lastMovePlayed == null) {
+            return game;
+        }
+        game.getWinningStrategy().handleUndo(game.getCurrentBoard(), lastMovePlayed);
+        Cell cell = lastMovePlayed.getCell();
+        cell.setCellState(CellState.EMPTY);
+        cell.setPlayer(null);
+
+        List<Move> moves = game.getMoves();
+        if (!moves.isEmpty()) {
+            moves.remove(moves.size() - 1);
+        }
+
+        List<Board> boardStates = game.getBoardsStates();
+        if (!boardStates.isEmpty()) {
+            boardStates.remove(boardStates.size() - 1);
+        }
+        return game;
     }
-    public Game replayGame(){
-        return null;
+    public Game replayGame(Game game){
+        List<Board> boardStates = game.getBoardsStates();
+        if (boardStates.isEmpty()) {
+            System.out.println("No moves to replay.");
+            return game;
+        }
+        System.out.println("--- Game Replay ---");
+        for (int i = 0; i < boardStates.size(); i++) {
+            System.out.println("Move " + (i + 1) + ":");
+            boardStates.get(i).displayBoard();
+            System.out.println();
+        }
+        return game;
     }
 }
