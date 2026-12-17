@@ -18,6 +18,22 @@ public class Board {
         }
     }
 
+    public Board(Board other) {
+        this.dimension = other.dimension;
+        this.matrix = new ArrayList<>();
+        for (int i = 0; i < other.dimension; i++) {
+            List<Cell> row = new ArrayList<>();
+            for (int j = 0; j < other.dimension; j++) {
+                Cell originalCell = other.matrix.get(i).get(j);
+                Cell copyCell = new Cell(originalCell.getRow(), originalCell.getCol());
+                copyCell.setCellState(originalCell.getCellState());
+                copyCell.setPlayer(originalCell.getPlayer());
+                row.add(copyCell);
+            }
+            this.matrix.add(row);
+        }
+    }
+
     public void displayBoard(){
         for(int i=0;i<dimension;i++){
             List<Cell> cells = matrix.get(i);
