@@ -1,10 +1,8 @@
 package Model;
 
-
-import Service.BotPlayingStrategy.BotPlayingStrategy;
 import Service.BotPlayingStrategy.BotPlayingStrategyFactory;
 
-public class Bot extends Player{
+public class Bot extends Player {
     private BotDifficultyLevel botDifficultyLevel;
 
     public Bot(int id, BotDifficultyLevel botDifficultyLevel) {
@@ -14,6 +12,16 @@ public class Bot extends Player{
 
     @Override
     public Move makeMove(Board board) {
-        return BotPlayingStrategyFactory.getBotPlayingStrategy().makeMove(board,this);
+        return BotPlayingStrategyFactory
+                .getBotPlayingStrategy(this.botDifficultyLevel)
+                .makeMove(board, this);
+    }
+
+    public BotDifficultyLevel getBotDifficultyLevel() {
+        return botDifficultyLevel;
+    }
+
+    public void setBotDifficultyLevel(BotDifficultyLevel botDifficultyLevel) {
+        this.botDifficultyLevel = botDifficultyLevel;
     }
 }
