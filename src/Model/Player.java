@@ -18,19 +18,30 @@ public class Player {
         this.playerType = playerType;
     }
 
-
-    public Move makeMove(Board board){
+    public Move makeMove(Board board) {
         Scanner sc = new Scanner(System.in);
-        System.out.println("enter the row for target cell :");
-        int row = sc.nextInt();
-        System.out.println("enter the column for target cell :");
-        int col = sc.nextInt();
+        int dimension = board.getDimension();
+        while (true) {
+            System.out.println("enter the row for target cell :");
+            int row = sc.nextInt();
+            System.out.println("enter the column for target cell :");
+            int col = sc.nextInt();
 
-        Cell cellPlayedOn = board.getMatrix().get(row).get(col);
-        cellPlayedOn.setCellState(CellState.FILLED);
-        cellPlayedOn.setPlayer(this);
+            if (row < 0 || row >= dimension || col < 0 || col >= dimension) {
+                System.out.println("Invalid coordinates! Please enter row and column between 0 and " + (dimension - 1) + ".");
+                continue;
+            }
 
-        return new Move(cellPlayedOn,this);
+            Cell cellPlayedOn = board.getMatrix().get(row).get(col);
+            if (!cellPlayedOn.getCellState().equals(CellState.EMPTY)) {
+                System.out.println("Cell is already occupied! Please choose another cell.");
+                continue;
+            }
+
+            cellPlayedOn.setCellState(CellState.FILLED);
+            cellPlayedOn.setPlayer(this);
+            return new Move(cellPlayedOn, this);
+        }
     }
 
     public int getId() {
